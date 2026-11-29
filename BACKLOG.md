@@ -4,8 +4,7 @@ Priorities reflect current product readiness and the Mad Mallard Development Sta
 
 | Priority | Item | Target | Status |
 | --- | --- | --- | --- |
-| P0 | Support/privacy/security/legal launch obligations (#483) | Sprint 16 D08 | In progress |
-| P0 | Provider/billing/store/cost boundaries (#484) | Sprint 16 D09 | Planned |
+| P0 | Provider/billing/store/cost boundaries (#484) | Sprint 16 D09 | In progress |
 | P0 | Final public-beta go/no-go evidence (#485) | Sprint 16 D10 | Planned |
 | P0 | Keep Docker Compose and LAN test path healthy in CI and local testing | Continuous | Active |
 | P0 | Keep dependency/security scans green; fix actionable findings rather than suppress them | Continuous | Active |
