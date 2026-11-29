@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "decision": "NO_GO",
+  "scope": "deterministic-preflight-only",
+  "public_beta_authorized": false,
+  "deliverables": [
+    {
+      "deliverable": "S16-D01",
+      "issue": 476,
+      "pr": 487,
+      "evidence": "docs/sprints/sprint-16-public-beta.md",
+      "requirements": [
+        "S16-R01",
+        "S16-R12"
+      ],
+      "tests": [
+        "S16-T01",
+        "S16-T12"
+      ]
+    },
+    {
+      "deliverable": "S16-D02",
+      "issue": 477,
+      "pr": 488,
+      "evidence": "docs/evidence/sprint-16-d02-launch-authorization.md",
+      "requirements": [
+        "S16-R01",
+        "S16-R10",
+        "S16-R11"
+      ],
+      "tests": [
+        "S16-T01",
+        "S16-T10",
+        "S16-T11"
+      ]
+    },
+    {
+      "deliverable": "S16-D03",
+      "issue": 478,
+      "pr": 489,
+      "evidence": "docs/evidence/sprint-16-d03-dns-tls-ingress.md",
+      "requirements": [
+        "S16-R02",
+        "S16-R10",
+        "S16-R11"
+      ],
+      "tests": [
+        "S16-T02",
+        "S16-T10",
+        "S16-T11"
+      ]
+    },
+    {
+      "deliverable": "S16-D04",
+      "issue": 479,
+      "pr": 494,
+      "evidence": "docs/evidence/sprint-16-d04-identity-preflight.md",
+      "requirements": [
+        "S16-R03",
+        "S16-R10",
+        "S16-R11"
+      ],
+      "tests": [
+        "S16-T03",
+        "S16-T10",
+        "S16-T11"
+      ]
+    },
+    {
+      "deliverable": "S16-D05",
+      "issue": 480,
+      "pr": 495,
+      "evidence": "docs/evidence/sprint-16-d05-observability-incident.md",
+      "requirements": [
+        "S16-R04",
+        "S16-R10",
+        "S16-R11"
+      ],
+      "tests": [
+        "S16-T04",
+        "S16-T10",
+        "S16-T11"
+      ]
+    },
+    {
+      "deliverable": "S16-D06",
+      "issue": 481,
+      "pr": 498,
+      "evidence": "docs/evidence/sprint-16-d06-backup-restore-dr.md",
+      "requirements": [
+        "S16-R05",
+        "S16-R10",
+        "S16-R11"
+      ],
+      "tests": [
+        "S16-T05",
+        "S16-T10",
+        "S16-T11"
+      ]
+    },
+    {
+      "deliverable": "S16-D07",
+      "issue": 482,
+      "pr": 501,
+      "evidence": "docs/evidence/sprint-16-d07-resilience.md",
+      "requirements": [
+        "S16-R06",
+        "S16-R10",
+        "S16-R11"
+      ],
+      "tests": [
+        "S16-T06",
+        "S16-T10",
+        "S16-T11"
+      ]
+    },
+    {
+      "deliverable": "S16-D08",
+      "issue": 483,
+      "pr": 507,
+      "evidence": "docs/evidence/sprint-16-d08-support-privacy-security-legal.md",
+      "requirements": [
+        "S16-R07",
+        "S16-R08",
+        "S16-R10",
+        "S16-R11"
+      ],
+      "tests": [
+        "S16-T07",
+        "S16-T08",
+        "S16-T10",
+        "S16-T11"
+      ]
+    },
+    {
+      "deliverable": "S16-D09",
+      "issue": 484,
+      "pr": 517,
+      "evidence": "docs/evidence/sprint-16-d09-provider-billing.md",
+      "requirements": [
+        "S16-R09",
+        "S16-R10",
+        "S16-R11"
+      ],
+      "tests": [
+        "S16-T09",
+        "S16-T10",
+        "S16-T11"
+      ]
+    },
+    {
+      "deliverable": "S16-D10",
+      "issue": 485,
+      "pr": null,
+      "evidence": "docs/evidence/sprint-16-d10-final-review.md",
+      "requirements": [
+        "S16-R10",
+        "S16-R11",
+        "S16-R12"
+      ],
+      "tests": [
+        "S16-T10",
+        "S16-T11",
+        "S16-T12"
+      ]
+    }
+  ],
+  "blockers": [
+    "live DNS/TLS/ingress and deployment rollback",
+    "live identity and secret rotation",
+    "live health, SLO and alert delivery",
+    "isolated restore and measured RPO/RTO",
+    "load, failover and degraded-mode measurements",
+    "support coverage and incident exercise",
+    "retention/deletion verification and final privacy/terms review",
+    "security and privacy assessment",
+    "provider, store, tax and billing activation evidence",
+    "separate launch and spending approval"
+  ]
+}
