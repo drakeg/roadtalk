@@ -4,6 +4,8 @@ All notable RoadTalk changes are recorded here. The repository history and sprin
 
 ## Unreleased — Sprint 16: Public-beta readiness
 
+- Final deterministic readiness traceability and explicit live-launch NO-GO; next local MVP validation backlog.
+
 - Added provider, payment, store and cost preflight with zero authorized spend and disabled activation defaults.
 
 ### Added
