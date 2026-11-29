@@ -19,8 +19,8 @@
 
 - [Sprint 16 specification](sprints/sprint-16-public-beta.md)
 - [Sprint 16 readiness](sprints/sprint-16-readiness.md)
-- Implementation tracker #486; D01–D08 are complete and D09 #484 is active
-- D10 #485 remains planned in locked order
+- Implementation tracker #486; D01–D09 are complete and D10 #485 is active
+- [Final readiness review](evidence/sprint-16-d10-final-review.md) — pending merge; live launch NO-GO
 - Sprint 16 creates fail-closed preflight evidence only; it does not authorize public-beta traffic, DNS cutover, real-money/provider/store activation, destructive production changes, or recurring spend
 
 ## Sprint 15 — Production readiness (complete)
