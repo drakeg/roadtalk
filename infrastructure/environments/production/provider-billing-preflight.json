@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "environment": "production",
+  "mode": "disabled",
+  "activation_authorized": false,
+  "recurring_spend_authorized": false,
+  "real_money_authorized": false,
+  "store_release_authorized": false,
+  "monthly_budget_usd": 0,
+  "approved_credentials": [],
+  "providers": [
+    {
+      "name": "premium",
+      "mode": "disabled",
+      "owner": null,
+      "approval_id": null,
+      "credential_reference": null,
+      "fee_review": null,
+      "kill_switch_test": null
+    },
+    {
+      "name": "payment",
+      "mode": "disabled",
+      "owner": null,
+      "approval_id": null,
+      "credential_reference": null,
+      "fee_review": null,
+      "kill_switch_test": null
+    },
+    {
+      "name": "store",
+      "mode": "disabled",
+      "owner": null,
+      "approval_id": null,
+      "credential_reference": null,
+      "fee_review": null,
+      "kill_switch_test": null
+    }
+  ],
+  "review": {
+    "sandbox_live_separation": false,
+    "budget_alerts": false,
+    "tax_obligations": false,
+    "store_obligations": false,
+    "provider_terms": false,
+    "billing_owner": null
+  },
+  "evidence": {
+    "kind": "deterministic",
+    "live_billing": false,
+    "live_activation": false,
+    "live_store_release": false
+  }
+}
