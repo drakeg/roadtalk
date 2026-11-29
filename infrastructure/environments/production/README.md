@@ -20,6 +20,8 @@ Machine-readable production contracts:
 - `resilience-preflight-contract.json` — bounded load testing, failure-scenario safety, stop conditions, cost guards, and degraded-mode readiness.
 - `support-legal-preflight-contract.json` — support ownership/contact/coverage, security/privacy inheritance, retention/deletion, terms/privacy content, and unresolved legal-obligation readiness.
 
+- `provider-billing-preflight.json` — disabled provider, payment and store baseline; zero authorized spend.
+
 CI validates these contracts with the corresponding `scripts/ci/check-production-*.py` checks and the D10 final traceability checker.
 
 Sprint 15 deterministic readiness does **not** authorize production/public-beta traffic, DNS cutover,
