@@ -22,11 +22,11 @@ RoadTalk uses sequential, acceptance-driven sprints. Detailed specifications and
 | D06 Backup/restore/DR readiness | #481 | Complete |
 | D07 Load/failover/degraded mode | #482 | Complete — PR #501 |
 | D08 Support/privacy/security/legal | #483 | Complete — PR #507 |
-| D09 Provider/billing/store/cost | #484 | In progress |
-| D10 Final public-beta go/no-go | #485 | Planned |
+| D09 Provider/billing/store/cost | #484 | Complete — PR #517 |
+| D10 Final public-beta go/no-go | #485 | Review pending merge |
 
 Sprint 16 does not itself authorize public-beta traffic, DNS cutover, production failure injection, real-money/provider/store activation, destructive production changes, or recurring spend.
 
 ## Next product milestone
 
-After Sprint 16 acceptance, prioritize a narrowly scoped SMB pilot that can demonstrate customer value without broad consumer launch. The leading customer hypotheses are campgrounds/RV parks, small guided-tour/outdoor operators, and small convoy/event operations that need simple location-aware push-to-talk coordination. These are hypotheses, not validated demand; customer interviews and a paid pilot must validate them before broader commercialization.
+After Sprint 16 acceptance, implement a $0 local/LAN MVP validation sprint: repeatable startup and migrations, two-client PTT/channels, privacy and reconnect regression tests, and demo onboarding. In parallel, prioritize a narrowly scoped SMB pilot that can demonstrate customer value without broad consumer launch. The leading customer hypotheses are campgrounds/RV parks, small guided-tour/outdoor operators, and small convoy/event operations that need simple location-aware push-to-talk coordination. These are hypotheses, not validated demand; customer interviews and a paid pilot must validate them before broader commercialization.
