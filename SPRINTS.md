@@ -21,8 +21,8 @@ RoadTalk uses sequential, acceptance-driven sprints. Detailed specifications and
 | D05 Observability/incident readiness | #480 | Complete |
 | D06 Backup/restore/DR readiness | #481 | Complete |
 | D07 Load/failover/degraded mode | #482 | Complete — PR #501 |
-| D08 Support/privacy/security/legal | #483 | In progress |
-| D09 Provider/billing/store/cost | #484 | Planned |
+| D08 Support/privacy/security/legal | #483 | Complete — PR #507 |
+| D09 Provider/billing/store/cost | #484 | In progress |
 | D10 Final public-beta go/no-go | #485 | Planned |
 
 Sprint 16 does not itself authorize public-beta traffic, DNS cutover, production failure injection, real-money/provider/store activation, destructive production changes, or recurring spend.
