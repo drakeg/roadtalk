@@ -2,6 +2,8 @@
 
 Status: **D01–D09 merged; D10 final review pending acceptance. Live public beta remains NO-GO.**
 
+Live public beta remains blocked until the required live evidence and explicit launch approval are obtained.
+
 ## Entry conditions
 
 - Sprint 15 deterministic production-readiness review is accepted.
