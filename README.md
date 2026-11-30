@@ -15,7 +15,7 @@ RoadTalk is a location-aware, voice-first communication platform inspired by cla
 
 ## Project status
 
-Sprints 0–15 are complete through deterministic production-readiness acceptance. Sprint 16 — **Public-beta readiness** — is active. D01–D08 are complete; D09 (provider, billing, store and cost boundaries) is in progress, followed by D10.
+Sprints 0–15 are complete through deterministic production-readiness acceptance. Sprint 16 — **Public-beta readiness** — is active. D01–D09 are complete; D10 final preflight review is pending acceptance. Live public beta remains NO-GO. Next development priority is local/LAN MVP validation.
 
 RoadTalk remains fail-closed for public-beta traffic, production DNS cutover, destructive failure injection, real-money/provider/store activation, and recurring spend unless separately authorized. The local Docker Compose path remains the primary test environment and includes a LAN HTTPS override.
 

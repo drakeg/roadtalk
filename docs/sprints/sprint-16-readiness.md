@@ -1,6 +1,8 @@
 # Sprint 16 readiness: Public-beta preflight
 
-Status: **PROPOSED — implementation blocked until the S16-D01 planning PR is merged.**
+Status: **D01–D09 merged; D10 final review pending acceptance. Live public beta remains NO-GO.**
+
+Live public beta remains blocked until the required live evidence and explicit launch approval are obtained.
 
 ## Entry conditions
 

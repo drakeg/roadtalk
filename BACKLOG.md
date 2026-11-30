@@ -4,8 +4,10 @@ Priorities reflect current product readiness and the Mad Mallard Development Sta
 
 | Priority | Item | Target | Status |
 | --- | --- | --- | --- |
-| P0 | Provider/billing/store/cost boundaries (#484) | Sprint 16 D09 | In progress |
-| P0 | Final public-beta go/no-go evidence (#485) | Sprint 16 D10 | Planned |
+| P0 | Final public-beta go/no-go evidence (#485) | Sprint 16 D10 | Review pending merge |
+| P0 | Repeatable local/LAN startup, migration and health smoke | Next sprint | Ready after D10 |
+| P0 | Two-client PTT/channel, location privacy and reconnect acceptance | Next sprint | Planned |
+| P1 | Demo onboarding and operator quickstart | Next sprint | Planned |
 | P0 | Keep Docker Compose and LAN test path healthy in CI and local testing | Continuous | Active |
 | P0 | Keep dependency/security scans green; fix actionable findings rather than suppress them | Continuous | Active |
 | P1 | Validate one SMB beachhead with 5–10 customer interviews | Post-S16 validation | Planned |
