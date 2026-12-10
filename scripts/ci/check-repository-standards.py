@@ -36,7 +36,7 @@ def main() -> None:
         "PostgreSQL-17",
         "PostGIS-3.5",
         "Redis-8",
-        "Terraform-1.17.2",
+        "Terraform-1.17.3",
         "github/issues/drakeg/roadtalk",
         "github/issues-pr/drakeg/roadtalk",
     )
