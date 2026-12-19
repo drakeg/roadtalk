@@ -97,7 +97,7 @@ export class LocationLifecycleController implements LocationLifecycleControl {
       this.enabled = true;
       this.resetExperience();
       this.publishActive();
-      await this.reconcile();
+      await this.reconcile(true);
     } catch {
       this.enabled = false;
       this.publish({ status: "error" });
@@ -152,14 +152,18 @@ export class LocationLifecycleController implements LocationLifecycleControl {
     return true;
   }
 
-  private async reconcile(): Promise<void> {
-    const shouldWatch =
+  private shouldWatch(): boolean {
+    return (
       this.enabled &&
       this.appActive &&
       this.screenActive &&
       this.authenticated &&
-      !this.disposed;
-    if (!shouldWatch) {
+      !this.disposed
+    );
+  }
+
+  private async reconcile(permissionAlreadyChecked = false): Promise<void> {
+    if (!this.shouldWatch()) {
       const hadSubscription = this.subscription !== null;
       this.stopSubscription();
       if (hadSubscription) {
@@ -175,26 +179,52 @@ export class LocationLifecycleController implements LocationLifecycleControl {
       return;
     }
     this.starting = true;
+    const generation = this.generation;
+    const isCurrent = () =>
+      generation === this.generation && this.shouldWatch();
     try {
+      if (!permissionAlreadyChecked) {
+        const servicesEnabled = await this.gateway.hasServicesEnabled();
+        if (!isCurrent()) return;
+        if (!servicesEnabled) {
+          this.enabled = false;
+          this.resetExperience();
+          await this.safeRemotePause();
+          this.publish({ status: "unavailable" });
+          return;
+        }
+        const permission = await this.gateway.getForegroundPermission();
+        if (!isCurrent()) return;
+        if (!this.acceptPermission(permission)) {
+          this.enabled = false;
+          this.resetExperience();
+          await this.safeRemotePause();
+          return;
+        }
+      }
       const subscription = await this.gateway.watch(
-        (fix) => void this.handleFix(fix),
-        () => this.handleWatchError(),
+        (fix) => {
+          if (isCurrent()) void this.handleFix(fix);
+        },
+        () => {
+          if (isCurrent()) this.handleWatchError();
+        },
       );
-      if (
-        this.disposed ||
-        !this.enabled ||
-        !this.appActive ||
-        !this.screenActive ||
-        !this.authenticated
-      ) {
+      if (!isCurrent()) {
         subscription.remove();
         return;
       }
       this.subscription = subscription;
+      this.publishActive();
     } catch {
-      this.publish({ status: "error" });
+      if (isCurrent()) await this.failAndStop();
     } finally {
       this.starting = false;
+      // A foreground transition may have happened while the old native watch
+      // was starting. Only retry for the new generation, with a permission check.
+      if (generation !== this.generation && this.shouldWatch()) {
+        await this.reconcile();
+      }
     }
   }
 
@@ -286,8 +316,10 @@ export class LocationLifecycleController implements LocationLifecycleControl {
         void this.refreshNearby();
       }
     } catch {
-      this.upload = "retrying";
-      this.publishActive();
+      if (generation === this.generation && this.canRunExperience()) {
+        this.upload = "retrying";
+        this.publishActive();
+      }
     } finally {
       this.uploadInFlight = false;
     }

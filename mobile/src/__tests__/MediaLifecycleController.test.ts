@@ -298,4 +298,34 @@ describe("microphone and receive-room lifecycle", () => {
       transport.releaseGrant.mock.invocationCallOrder[0]!,
     ).toBeLessThan(transport.createReceiveGrant.mock.invocationCallOrder[1]!);
   });
+
+  it("ignores late reconnect events from a previous channel connection", async () => {
+    const permission = new FakePermission();
+    permission.current = { status: "granted", canAskAgain: true };
+    const transport = new FakeTransport();
+    transport.createReceiveGrant
+      .mockResolvedValueOnce(transport.grant)
+      .mockResolvedValueOnce({ ...transport.grant, grantId: "grant-2" });
+    const room = new FakeRoom();
+    const controller = new MediaLifecycleController(permission, transport, room);
+    await active(controller);
+    await controller.enable();
+    const oldHandlers = room.handlers;
+
+    await controller.prepareChannelTransition();
+    oldHandlers?.reconnected();
+    expect(controller.getSnapshot()).toEqual({ status: "paused" });
+
+    await controller.completeChannelTransition();
+    oldHandlers?.reconnecting();
+    oldHandlers?.disconnected();
+    oldHandlers?.reconnected();
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(controller.getSnapshot()).toEqual({ status: "ready" });
+    expect(transport.releaseGrant).toHaveBeenCalledWith("grant-1");
+    expect(transport.releaseGrant).not.toHaveBeenCalledWith("grant-2");
+    expect(transport.createReceiveGrant).toHaveBeenCalledTimes(2);
+    await controller.dispose();
+  });
 });
