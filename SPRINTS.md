@@ -29,7 +29,7 @@ Sprint 16 does not itself authorize public-beta traffic, DNS cutover, production
 
 ## Sprint 17 — Local MVP validation
 
-[Specification and acceptance](docs/sprints/sprint-17-local-mvp.md). D01 runtime smoke implemented, pending CI; D02–D04 planned.
+[Specification and acceptance](docs/sprints/sprint-17-local-mvp.md). D01 runtime smoke accepted (PR #546, CI run 50442063765); D02 two-client PTT/channel regression implemented, pending CI; D03–D04 planned.
 
 ## Next product milestone
 
