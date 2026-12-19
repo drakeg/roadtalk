@@ -8,7 +8,7 @@ BACKEND_BIN := $(BACKEND_VENV)/bin
 
 .DEFAULT_GOAL := help
 
-.PHONY: help prerequisites setup config up up-voice up-lan lan-ca up-redis wait ps logs down down-lan reset database-shell redis-cli verify-database local-url backend-install backend-run backend-migrate backend-migration-check backend-migration-downgrade backend-compile-check backend-format-check backend-lint backend-typecheck backend-test pre-pr-check mobile-install mobile-start mobile-ios mobile-android mobile-doctor mobile-typecheck mobile-test terraform-validate container-build
+.PHONY: local-smoke help prerequisites setup config up up-voice up-lan lan-ca up-redis wait ps logs down down-lan reset database-shell redis-cli verify-database local-url backend-install backend-run backend-migrate backend-migration-check backend-migration-downgrade backend-compile-check backend-format-check backend-lint backend-typecheck backend-test pre-pr-check mobile-install mobile-start mobile-ios mobile-android mobile-doctor mobile-typecheck mobile-test terraform-validate container-build
 
 help: ## Show local development commands.
 	@awk 'BEGIN {FS = ":.*## "}; /^[a-zA-Z0-9_-]+:.*## / {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -45,6 +45,9 @@ lan-ca: ## Export the local HTTPS certificate authority for trusted test devices
 up-redis: setup ## Start API, PostgreSQL/PostGIS, and optional Redis; wait until healthy.
 	@$(COMPOSE) --env-file "$(ENV_FILE)" --profile redis up -d --build --wait
 	@$(MAKE) local-url
+
+local-smoke: ## Verify running local database, migration heads and API health without modifying data.
+	@ENV_FILE="$(ENV_FILE)" sh scripts/local-runtime-smoke.sh
 
 wait: ## Wait for the local database to become healthy.
 	@sh scripts/wait-for-local-services.sh
