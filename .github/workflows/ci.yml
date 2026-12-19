@@ -330,5 +330,16 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+      - name: Exercise local Compose startup and restart
+        timeout-minutes: 15
+        run: |
+          docker compose --env-file .env.example up -d --build --wait --wait-timeout 180 database livekit backend
+          ENV_FILE=.env.example sh scripts/local-runtime-smoke.sh
+          docker compose --env-file .env.example restart backend
+          docker compose --env-file .env.example up -d --wait --wait-timeout 180 database livekit backend
+          ENV_FILE=.env.example sh scripts/local-runtime-smoke.sh
+      - name: Stop CI Compose services
+        if: always()
+        run: docker compose --env-file .env.example down
       - name: Report gated artifacts
         run: sh scripts/ci/report-artifact-gates.sh
