@@ -30,7 +30,7 @@ def main() -> None:
         "label=tests",
         "label=security",
         "Python-3.14",
-        "FastAPI-0.165.x",
+        "FastAPI-0.168.x",
         "React_Native-0.86.3",
         "Expo_SDK-57",
         "PostgreSQL-17",
