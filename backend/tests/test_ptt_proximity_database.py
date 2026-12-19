@@ -12,6 +12,7 @@ from sqlalchemy import delete, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.channels.constants import GENERAL_CHANNEL_ID, RV_CHANNEL_ID
+from app.channels.service import create_private_channel, join_private_channel, select_channel
 from app.config import Settings
 from app.db.models import (
     Account,
@@ -22,9 +23,15 @@ from app.db.models import (
     MediaGrant,
     Session,
 )
-from app.ptt.provider import FakeMediaProvider
+from app.ptt.provider import FakeMediaProvider, ProviderTrackState
 from app.ptt.proximity import find_eligible_receive_grants, proximity_policy_from_settings
-from app.ptt.service import GrantError, create_transmit_grant
+from app.ptt.service import (
+    GrantError,
+    create_receive_grant,
+    create_transmit_grant,
+    publish_transmit_track,
+    release_transmit_grant,
+)
 
 
 @pytest.mark.skipif(
@@ -364,3 +371,192 @@ async def _add_participant(
         await db.flush()
         grant_id = grant.id
     return account.id, device.id, grant_id
+
+
+@pytest.mark.skipif(
+    os.getenv("ROADTALK_RUN_DATABASE_TESTS") != "1",
+    reason="Set ROADTALK_RUN_DATABASE_TESTS=1 against a migrated disposable database.",
+)
+def test_local_mvp_two_client_private_channel_ptt_round_trip() -> None:
+    asyncio.run(_local_mvp_two_client_private_channel_ptt_round_trip())
+
+
+async def _local_mvp_two_client_private_channel_ptt_round_trip() -> None:
+    settings = Settings(environment="test", channel_invite_pepper="test-channel-pepper")
+    engine = create_async_engine(settings.database_url.get_secret_value())
+    factory = async_sessionmaker(engine, expire_on_commit=False)
+    now = datetime.now(UTC)
+    account_ids: list[uuid.UUID] = []
+    provider = FakeMediaProvider(now=lambda: now)
+
+    try:
+        async with factory() as db:
+            sender, sender_device, _ = await _add_participant(
+                db, now=now, longitude=0, latitude=0, receive=False
+            )
+            account_ids.append(sender)
+            receiver, receiver_device, _ = await _add_participant(
+                db, now=now, longitude=0.001, latitude=0, receive=False
+            )
+            account_ids.append(receiver)
+            outsider, outsider_device, _ = await _add_participant(
+                db, now=now, longitude=0.001, latitude=0, receive=False
+            )
+            account_ids.append(outsider)
+            await db.commit()
+
+        # The two clients share a private channel, but have independent identities
+        # and transactions. A nearby third client stays in the public channel.
+        async with factory() as db:
+            channel = await create_private_channel(
+                db,
+                account_id=sender,
+                display_label="Local MVP test",
+                idempotency_key="local-mvp-create-channel",
+                settings=settings,
+            )
+            assert channel.invite is not None
+            await select_channel(db, account_id=sender, channel_id=channel.id, now=now)
+            first = await create_receive_grant(
+                db,
+                account_id=sender,
+                device_id=sender_device,
+                idempotency_key="local-mvp-sender-receive",
+                settings=settings,
+                provider=provider,
+                now=now,
+            )
+
+        async with factory() as db:
+            await join_private_channel(
+                db, account_id=receiver, raw_invite=channel.invite, settings=settings
+            )
+            await select_channel(db, account_id=receiver, channel_id=channel.id, now=now)
+            second = await create_receive_grant(
+                db,
+                account_id=receiver,
+                device_id=receiver_device,
+                idempotency_key="local-mvp-receiver-receive",
+                settings=settings,
+                provider=provider,
+                now=now,
+            )
+
+        async with factory() as db:
+            third = await create_receive_grant(
+                db,
+                account_id=outsider,
+                device_id=outsider_device,
+                idempotency_key="local-mvp-outsider-receive",
+                settings=settings,
+                provider=provider,
+                now=now,
+            )
+
+        assert first.room_ref == second.room_ref
+        assert third.room_ref != first.room_ref
+        assert len({first.participant_ref, second.participant_ref, third.participant_ref}) == 3
+        assert all(receipt.participant_token for receipt in (first, second, third))
+
+        # Keep the actual database eligibility finder and grant service. Only the
+        # media transport is simulated; no live audio or paid provider is involved.
+        provider = FakeMediaProvider(
+            now=lambda: now,
+            tracks=(
+                ProviderTrackState(
+                    room_ref=first.room_ref,
+                    participant_ref=first.participant_ref,
+                    track_ref="local_mvp_first_track",
+                    source="microphone",
+                    active=True,
+                ),
+                ProviderTrackState(
+                    room_ref=second.room_ref,
+                    participant_ref=second.participant_ref,
+                    track_ref="local_mvp_second_track",
+                    source="microphone",
+                    active=True,
+                ),
+            ),
+        )
+        for account_id, device_id, grant, listener, track in (
+            (sender, sender_device, first, second, "local_mvp_first_track"),
+            (receiver, receiver_device, second, first, "local_mvp_second_track"),
+        ):
+            async with factory() as db:
+                tx = await create_transmit_grant(
+                    db,
+                    account_id=account_id,
+                    device_id=device_id,
+                    receive_grant_id=grant.grant_id,
+                    idempotency_key="local-mvp-transmit",
+                    settings=settings,
+                    provider=provider,
+                    now=now,
+                )
+                assert provider.publish_requests[-1].enabled is True
+                assert provider.publish_requests[-1].participant_ref == grant.participant_ref
+                publication = await publish_transmit_track(
+                    db,
+                    account_id=account_id,
+                    device_id=device_id,
+                    transmit_grant_id=tx.grant_id,
+                    track_ref=track,
+                    settings=settings,
+                    provider=provider,
+                    now=now,
+                )
+                assert publication.delivery_state == "ready"
+                assert provider.subscriptions[(grant.room_ref, track)] == frozenset(
+                    {listener.participant_ref}
+                )
+
+            async with factory() as db:
+                with pytest.raises(GrantError) as forbidden:
+                    await release_transmit_grant(
+                        db,
+                        account_id=outsider,
+                        device_id=outsider_device,
+                        grant_id=tx.grant_id,
+                        provider=provider,
+                        now=now,
+                    )
+                assert forbidden.value.code == "PTT_GRANT_NOT_FOUND"
+
+            async with factory() as db:
+                released = await release_transmit_grant(
+                    db,
+                    account_id=account_id,
+                    device_id=device_id,
+                    grant_id=tx.grant_id,
+                    provider=provider,
+                    now=now,
+                )
+                assert released.replayed is False
+                assert provider.publish_requests[-1].enabled is False
+                assert provider.subscriptions[(grant.room_ref, track)] == frozenset()
+                stored = await db.get(MediaGrant, tx.grant_id)
+                assert stored is not None
+                assert stored.revoked_at == now
+                assert stored.outcome_code == "released"
+
+        assert [request.enabled for request in provider.publish_requests] == [
+            True,
+            False,
+            True,
+            False,
+        ]
+        assert [request.action for request in provider.subscription_requests] == [
+            "subscribe",
+            "unsubscribe",
+            "subscribe",
+            "unsubscribe",
+        ]
+    finally:
+        try:
+            async with factory() as db:
+                await db.execute(delete(MediaGrant).where(MediaGrant.account_id.in_(account_ids)))
+                await db.execute(delete(Account).where(Account.id.in_(account_ids)))
+                await db.commit()
+        finally:
+            await engine.dispose()
