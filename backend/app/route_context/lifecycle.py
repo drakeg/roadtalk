@@ -5,7 +5,6 @@ import hmac
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import cast
 
 from geoalchemy2 import Geometry
 from sqlalchemy import cast as sql_cast
@@ -79,7 +78,7 @@ async def refresh_current_route_context(
         await db.commit()
         return RouteContextReceipt(False, None, None, None)
 
-    location = cast(CurrentLocation, row[0])
+    location = row[0]
     if (
         location.quality_state != "usable"
         or location.expires_at <= current_time
