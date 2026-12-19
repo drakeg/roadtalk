@@ -5,7 +5,6 @@ import unicodedata
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import cast
 
 from sqlalchemy import case, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -377,16 +376,13 @@ async def _authorized_channel(
         ChannelMembership.channel_id == Channel.id,
         ChannelMembership.state == "active",
     )
-    return cast(
-        Channel | None,
-        await db.scalar(
-            select(Channel).where(
-                Channel.id == channel_id,
-                Channel.enabled.is_(True),
-                Channel.closed_at.is_(None),
-                or_(Channel.channel_type == "public", active_membership),
-            )
-        ),
+    return await db.scalar(
+        select(Channel).where(
+            Channel.id == channel_id,
+            Channel.enabled.is_(True),
+            Channel.closed_at.is_(None),
+            or_(Channel.channel_type == "public", active_membership),
+        )
     )
 
 
