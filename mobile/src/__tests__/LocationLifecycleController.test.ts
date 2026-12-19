@@ -27,6 +27,10 @@ class FakeGateway implements LocationGateway {
   );
   readonly removals: jest.Mock[] = [];
   watchCount = 0;
+  readonly watches: Array<{
+    onLocation: (fix: LocationFix) => void;
+    onError: () => void;
+  }> = [];
   private onLocation: ((fix: LocationFix) => void) | null = null;
   private onError: (() => void) | null = null;
 
@@ -36,6 +40,7 @@ class FakeGateway implements LocationGateway {
       onError: () => void,
     ): Promise<LocationSubscription> => {
       this.watchCount += 1;
+      this.watches.push({ onLocation, onError });
       this.onLocation = onLocation;
       this.onError = onError;
       const remove = jest.fn();
@@ -594,5 +599,64 @@ describe("foreground location lifecycle", () => {
     scheduler.advanceBy(120_000);
     await flush();
     expect(remote.nearby).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not restart location collection after permission is revoked in settings", async () => {
+    const gateway = new FakeGateway();
+    gateway.currentPermission = {
+      status: "granted",
+      canAskAgain: true,
+      precision: "precise",
+    };
+    const remote = transport();
+    const controller = new LocationLifecycleController(gateway, remote);
+    await ready(controller);
+    await controller.enable();
+    await controller.setAppActive(false);
+
+    gateway.currentPermission = {
+      status: "denied",
+      canAskAgain: false,
+      precision: null,
+    };
+    await controller.setAppActive(true);
+    gateway.watches[0]?.onLocation(fix());
+    await flush();
+
+    expect(controller.getSnapshot()).toEqual({ status: "blocked" });
+    expect(gateway.watch).toHaveBeenCalledTimes(1);
+    expect(gateway.requestForegroundPermission).not.toHaveBeenCalled();
+    expect(remote.publish).not.toHaveBeenCalled();
+    expect(remote.pause).toHaveBeenCalled();
+  });
+
+  it("ignores late fixes and errors from the previous foreground watch", async () => {
+    const gateway = new FakeGateway();
+    gateway.currentPermission = {
+      status: "granted",
+      canAskAgain: true,
+      precision: "precise",
+    };
+    const remote = transport();
+    const clock = { now: () => fix().observedAtMs };
+    const controller = new LocationLifecycleController(gateway, remote, clock);
+    await ready(controller);
+    await controller.enable();
+    await controller.setAppActive(false);
+    await controller.setAppActive(true);
+
+    expect(gateway.watch).toHaveBeenCalledTimes(2);
+    gateway.watches[0]?.onLocation(fix());
+    gateway.watches[0]?.onError();
+    await flush();
+
+    expect(remote.publish).not.toHaveBeenCalled();
+    expect(controller.getSnapshot()).toEqual(
+      expect.objectContaining({ status: "active", local: { status: "waiting" } }),
+    );
+    gateway.emit(fix());
+    await flush();
+    expect(remote.publish).toHaveBeenCalledTimes(1);
+    await controller.dispose();
   });
 });
