@@ -23,9 +23,13 @@ RoadTalk uses sequential, acceptance-driven sprints. Detailed specifications and
 | D07 Load/failover/degraded mode | #482 | Complete — PR #501 |
 | D08 Support/privacy/security/legal | #483 | Complete — PR #507 |
 | D09 Provider/billing/store/cost | #484 | Complete — PR #517 |
-| D10 Final public-beta go/no-go | #485 | Review pending merge |
+| D10 Final public-beta go/no-go | #485 | Complete — PR #518 |
 
 Sprint 16 does not itself authorize public-beta traffic, DNS cutover, production failure injection, real-money/provider/store activation, destructive production changes, or recurring spend.
+
+## Sprint 17 — Local MVP validation
+
+[Specification and acceptance](docs/sprints/sprint-17-local-mvp.md). D01 runtime smoke implemented, pending CI; D02–D04 planned.
 
 ## Next product milestone
 
