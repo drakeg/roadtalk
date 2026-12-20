@@ -15,7 +15,7 @@ RoadTalk is a location-aware, voice-first communication platform inspired by cla
 
 ## Project status
 
-Sprints 0–15 are complete through deterministic production-readiness acceptance. Sprint 16 — **Public-beta readiness** — is complete through merged PR #518. Sprint 17 local MVP validation is active; use `make local-smoke` to verify a running local stack. Live public beta remains NO-GO. Next development priority is local/LAN MVP validation.
+Sprints 0–15 are complete through deterministic production-readiness acceptance. Sprint 16 — **Public-beta readiness** — is complete through merged PR #518. Sprint 17 local MVP validation is active; use `make local-smoke` to verify a running local stack. Live public beta remains NO-GO. For secure voice testing, follow the [two-device demo quickstart](docs/runbooks/local-demo.md) and use `make lan-smoke` after exporting the local CA.
 
 RoadTalk remains fail-closed for public-beta traffic, production DNS cutover, destructive failure injection, real-money/provider/store activation, and recurring spend unless separately authorized. The local Docker Compose path remains the primary test environment and includes a LAN HTTPS override.
 

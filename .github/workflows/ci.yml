@@ -338,8 +338,31 @@ jobs:
           docker compose --env-file .env.example restart backend
           docker compose --env-file .env.example up -d --wait --wait-timeout 180 database livekit backend
           ENV_FILE=.env.example sh scripts/local-runtime-smoke.sh
+      - name: Exercise secure local gateway
+        timeout-minutes: 5
+        env:
+          ROADTALK_LAN_HOST: 127.0.0.1
+          ROADTALK_LAN_HTTPS_PORT: "18443"
+        run: |
+          docker compose -f compose.yaml -f compose.lan.yaml --env-file .env.example up -d --wait --wait-timeout 120
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            if make lan-ca ENV_FILE=.env.example && make lan-smoke ENV_FILE=.env.example; then
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
+      - name: Diagnose failed secure gateway
+        if: failure()
+        env:
+          ROADTALK_LAN_HOST: 127.0.0.1
+          ROADTALK_LAN_HTTPS_PORT: "18443"
+        run: docker compose -f compose.yaml -f compose.lan.yaml --env-file .env.example logs --no-color --tail=100 gateway
       - name: Stop CI Compose services
         if: always()
-        run: docker compose --env-file .env.example down
+        env:
+          ROADTALK_LAN_HOST: 127.0.0.1
+          ROADTALK_LAN_HTTPS_PORT: "18443"
+        run: docker compose -f compose.yaml -f compose.lan.yaml --env-file .env.example down
       - name: Report gated artifacts
         run: sh scripts/ci/report-artifact-gates.sh

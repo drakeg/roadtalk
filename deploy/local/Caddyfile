@@ -1,5 +1,7 @@
 {
   auto_https disable_redirects
+  # IP-literal TLS clients omit SNI. Select the configured IP certificate.
+  default_sni {$ROADTALK_LAN_HOST}
 }
 
 https://{$ROADTALK_LAN_HOST}:{$ROADTALK_LAN_HTTPS_PORT} {
