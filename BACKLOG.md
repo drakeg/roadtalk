@@ -5,9 +5,9 @@ Priorities reflect current product readiness and the Mad Mallard Development Sta
 | Priority | Item | Target | Status |
 | --- | --- | --- | --- |
 | P0 | Repeatable local/LAN startup, migration and health smoke | Sprint 17 D01 | Complete — #546, CI run 50442063765 |
-| P0 | Two-client PTT/channel acceptance | Sprint 17 D02 | Implemented; validation pending |
-| P0 | Location privacy and reconnect acceptance | Sprint 17 D03 | Planned |
-| P1 | Demo onboarding and operator quickstart | Sprint 17 D04 | Planned |
+| P0 | Two-client PTT/channel acceptance | Sprint 17 D02 | Automated control-plane acceptance — #550; real audio pending |
+| P0 | Location privacy and reconnect acceptance | Sprint 17 D03 | Automated regression acceptance — #551; physical devices pending |
+| P1 | Demo onboarding and operator quickstart | Sprint 17 D04 | Implemented; CI and physical walkthrough pending |
 | P0 | Keep Docker Compose and LAN test path healthy in CI and local testing | Continuous | Active |
 | P0 | Keep dependency/security scans green; fix actionable findings rather than suppress them | Continuous | Active |
 | P1 | Validate one SMB beachhead with 5–10 customer interviews | Post-S16 validation | Planned |

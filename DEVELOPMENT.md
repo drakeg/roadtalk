@@ -2,9 +2,9 @@
 
 ## Active scope
 
-RoadTalk has accepted Sprints 0–10. The current repository `main` branch is the source of truth for accepted behavior.
+RoadTalk has accepted Sprints 0–16 through deterministic readiness. Sprint 17 local MVP validation is active. The current repository `main` branch is the source of truth for accepted behavior.
 
-Sprint 11 Convoys planning/readiness is tracked by #283/#284. Implementation remains unauthorized until the Sprint 11 planning PR is merged. A new sprint begins only after its specification/readiness gate is approved. Corrective or backlog work outside a new sprint must be tied to an existing approved issue or an explicit planning decision and must preserve accepted sprint privacy, authorization, provider, compatibility, and cost boundaries.
+Sprint 17 scope and evidence are tracked in [the local MVP specification](docs/sprints/sprint-17-local-mvp.md). A new sprint begins only after its specification/readiness gate is approved. Corrective or backlog work outside a new sprint must be tied to an existing approved issue or an explicit planning decision and must preserve accepted sprint privacy, authorization, provider, compatibility, and cost boundaries.
 
 ## Required workflow
 

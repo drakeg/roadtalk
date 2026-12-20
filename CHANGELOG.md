@@ -2,6 +2,13 @@
 
 All notable RoadTalk changes are recorded here. The repository history and sprint review records remain the detailed source of truth.
 
+## Unreleased — Sprint 17: Local MVP validation
+
+- Repeatable Compose startup/restart and migration smoke.
+- Two-client database-backed PTT/channel isolation regression using simulated media.
+- Foreground location permission rechecks and stale watch/reconnect regression safeguards.
+- Secure LAN HTTPS smoke and two-device operator walkthrough; physical audio acceptance remains outstanding.
+
 ## Unreleased — Sprint 16: Public-beta readiness
 
 - Final deterministic readiness traceability and explicit live-launch NO-GO; next local MVP validation backlog.
