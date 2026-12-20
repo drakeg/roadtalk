@@ -30,3 +30,5 @@ Merged #551; [CI 50490064744](https://github.com/drakeg/roadtalk/actions/runs/50
 ## D04 implementation
 
 [Two-device demo quickstart](../runbooks/local-demo.md) and `make lan-smoke` verify the local gateway with the exported CA, including a non-default HTTPS port in CI. CI and physical walkthrough are pending; no live public-beta authorization.
+
+Initial [CI run 50569018399](https://github.com/drakeg/roadtalk/actions/runs/50569018399) passed backend/mobile and runtime restart checks but failed the new IP-literal TLS handshake. The corrective change sets Caddy's default SNI to the configured LAN IP and captures gateway diagnostics on failure. Certificate verification is unchanged; corrected CI is pending.

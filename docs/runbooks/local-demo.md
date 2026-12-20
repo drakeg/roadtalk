@@ -63,3 +63,5 @@ Remove the test CA trust from devices when no longer needed. Never use
 
 Automated control-plane and gateway checks are separate from this physical
 walkthrough. A completed walkthrough is not authorization for public beta.
+
+The gateway explicitly selects the configured IP certificate for clients that omit TLS SNI on IP-literal URLs. Certificate chain and IP identity verification remain mandatory.

@@ -352,6 +352,12 @@ jobs:
             sleep 3
           done
           exit 1
+      - name: Diagnose failed secure gateway
+        if: failure()
+        env:
+          ROADTALK_LAN_HOST: 127.0.0.1
+          ROADTALK_LAN_HTTPS_PORT: "18443"
+        run: docker compose -f compose.yaml -f compose.lan.yaml --env-file .env.example logs --no-color --tail=100 gateway
       - name: Stop CI Compose services
         if: always()
         env:
